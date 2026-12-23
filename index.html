@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas, Devi — Secret Santa</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display (editorial/noir) & Inter (clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: 
+
+
+['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            noir: '#08080a',
+            surface: '#111116',
+            crimson: {
+              DEFAULT: '#9b1c2c',
+              bright: '#c82337',
+              dark: '#5e0f19',
+            },
+            gold: {
+              DEFAULT: '#d4af37',
+              soft: '#e8cc6b',
+              muted: '#9e8125',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base dark noir styling */
+    html, body {
+      background-color: #08080a;
+      color: #f3f1ed;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Subtle architectural blueprint grid overlay inspired by The Fountainhead */
+    .architectural-grid {
+      background-image:
+        linear-gradient(to right, rgba(212, 175, 55, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 175, 55, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Warm glowing ambient spotlights */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(155, 28, 44, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 80%, rgba(212, 175, 55, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(155, 28, 44, 0.06), transparent 65%);
+    }
+
+    /* Subtle film grain for RGV noir vibe */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.035;
+      background-image: radial-gradient(#ffffff 0.6px, transparent 0.6px);
+      background-size: 4px 4px;
+    }
+
+    /* Fullscreen falling snow & confetti canvases */
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 2; }
+    #confetti-canvas { z-index: 50; }
+
+    /* Festive subtle fairy lights bar at top */
+    .light-strand {
+      display: flex;
+      justify-content: center;
+      gap: 2.25rem;
+      padding: 0.75rem 1rem 0;
+    }
+    .bulb {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      animation: twinkle 3s infinite ease-in-out alternate;
+    }
+    .bulb-gold {
+      background: #e8cc6b;
+      box-shadow: 0 0 12px 3px rgba(232, 204, 107, 0.65);
+    }
+    .bulb-crimson {
+      background: #e03a4e;
+      box-shadow: 0 0 12px 3px rgba(224, 58, 78, 0.65);
+      animation-delay: 1.5s;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Stage visibility & smooth transitions */
+    .stage {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .stage.active {
+      display: block;
+    }
+    .stage.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Glassmorphism noir card */
+    .noir-card {
+      background: rgba(17, 17, 22, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Cheeky shake animation for wrong passcode */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-0.5deg); }
+      40% { transform: translateX(10px) rotate(0.5deg); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    .shake {
+      animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Subtle gold shimmer text */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f5e6a3 0%, #d4af37 50%, #b58d1e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Voucher metallic border */
+    .voucher-card {
+      background: linear-gradient(145deg, rgba(28, 12, 16, 0.95), rgba(14, 14, 18, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow:
+        0 0 40px rgba(155, 28, 44, 0.25),
+        0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #08080a; }
+    ::-webkit-scrollbar-thumb { background: #2d2618; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+  </style>
+</head>
+
+<body class="architectural-grid relative selection:bg-crimson selection:text-white">
+  <!-- Ambient Visual Layers -->
+  <div class="ambient-glow"></div>
+  <div class="film-grain"></div>
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Subtle Festive Fairy Lights -->
+  <header class="relative z-10 w-full">
+    <div class="light-strand" aria-hidden="true">
+      <span class="bulb bulb-gold"></span>
+      <span class="bulb bulb-crimson"></span>
+      <span class="bulb bulb-gold"></span>
+      <span class="bulb bulb-crimson hidden sm:inline-block"></span>
+      <span class="bulb bulb-gold hidden sm:inline-block"></span>
+      <span class="bulb bulb-crimson hidden md:inline-block"></span>
+      <span class="bulb bulb-gold hidden md:inline-block"></span>
+      <span class="bulb bulb-crimson"></span>
+      <span class="bulb bulb-gold"></span>
+    </div>
+  </header>
+
+  <!-- Toast Notification (for Copy to Clipboard & gentle feedback) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-surface border border-gold/40 text-gold-soft text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2"
+  >
+    <span>✓</span>
+    <span id="toast-message">Copied to clipboard!</span>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 min-h-[calc(100vh-44px)] flex flex-col items-center justify-center px-4 py-10 sm:py-14">
+
+    <!-- ========================================================= -->
+    <!-- STAGE 1: HOME PAGE (Christmas Wish & Secret Code Gate)    -->
+    <!-- ========================================================= -->
+    <section id="stage-1" class="stage active visible w-full max-w-lg mx-auto">
+      <div class="noir-card rounded-3xl p-8 sm:p-11 text-center relative overflow-hidden">
+        <!-- Subtle architectural corner accents -->
+        <div class="absolute top-0 left-0 w-10 h-10 border-t-2 border-l-2 border-gold/40 rounded-tl-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-10 h-10 border-b-2 border-r-2 border-gold/40 rounded-br-3xl pointer-events-none"></div>
+
+        <!-- Stage Indicator -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-crimson/15 border border-crimson/35 text-xs uppercase tracking-[0.2em] text-gold-soft mb-6">
+          <span>Secret Santa</span>
+          <span class="w-1 h-1 rounded-full bg-gold"></span>
+          <span>Act I</span>
+        </div>
+
+        <!-- Festive Greeting -->
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight mb-4 leading-tight">
+          Merry Christmas,<br />
+          <span class="gold-gradient-text italic">Devi!</span>
+        </h1>
+
+        <p class="text-stone-300/90 text-sm sm:text-base leading-relaxed mb-8 max-w-sm mx-auto">
+          Somewhere between existential philosophy, dramatic camera angles, and pure Power Star charisma… Santa left a classified dossier with your name on it.
+        </p>
+
+        <!-- Secret Code Form -->
+        <form id="passcode-form" class="space-y-4" novalidate>
+          <div id="passcode-wrapper" class="relative">
+            <label for="passcode-input" class="sr-only">Secret Code</label>
+            <input
+              id="passcode-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Enter your secret code"
+              class="w-full px-5 py-3.5 rounded-2xl bg-noir/90 border border-stone-700 focus:border-gold focus:ring-2 focus:ring-gold/25 outline-none text-center text-white tracking-[0.2em] uppercase placeholder:normal-case placeholder:tracking-normal placeholder:text-stone-500 transition-all text-base"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-crimson-dark via-crimson to-crimson-bright hover:brightness-110 active:scale-[0.98] text-white font-medium tracking-wide shadow-lg shadow-crimson/25 border border-gold/25 transition-all cursor-pointer"
+          >
+            Unlock the Dossier
+          </button>
+        </form>
+
+        <!-- Error Message -->
+        <p id="passcode-error" class="mt-3 text-xs sm:text-sm text-rose-400 min-h-[20px] transition-opacity opacity-0" aria-live="polite">
+          Wrong code. Even Howard Roark wouldn't force that lock. Try again!
+        </p>
+
+        <!-- Subtle Hint Toggle -->
+        <div class="mt-5 pt-4 border-t border-stone-800/80">
+          <button
+            id="hint-btn"
+            type="button"
+            class="text-xs text-stone-400 hover:text-gold-soft underline underline-offset-4 decoration-stone-700 hover:decoration-gold/60 transition-colors cursor-pointer"
+          >
+            Need a subtle hint?
+          </button>
+          <p id="hint-text" class="mt-2 text-xs text-gold-soft/90 hidden italic">
+            Hint: Blood is red. Santa's suit is red. And the one healthy thing you religiously drink regularly is made of ________.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STAGE 2: THE TRIBUTE (Philosophy, RGV & Pawan Kalyan)     -->
+    <!-- ========================================================= -->
+    <section id="stage-2" class="stage w-full max-w-4xl mx-auto">
+      <div class="noir-card rounded-3xl p-6 sm:p-10 md:p-12 relative overflow-hidden">
+        <!-- Header -->
+        <div class="text-center mb-10">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold/10 border border-gold/30 text-xs uppercase tracking-[0.2em] text-gold-soft mb-4">
+            <span>Access Granted</span>
+            <span class="w-1 h-1 rounded-full bg-crimson-bright"></span>
+            <span>Act II</span>
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold mb-3">
+            A Study in <span class="gold-gradient-text italic">Originality</span>
+          </h2>
+          <p class="text-stone-400 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            Most people have a predictable aesthetic. Devi, you casually combine architectural defiance, noir cinema, and effortless mass charisma.
+          </p>
+        </div>
+
+        <!-- 3 Tribute Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+          <!-- Card 1: Philosophy & The Fountainhead -->
+          <article class="rounded-2xl bg-noir/70 border border-stone-800 hover:border-gold/40 p-6 transition-all duration-300 flex flex-col">
+            <div class="w-10 h-10 rounded-xl bg-gold/10 border border-gold/30 flex items-center justify-center text-gold text-lg mb-4" aria-hidden="true">
+              📐
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-white mb-2">The Fountainhead</h3>
+            <p class="text-stone-300/90 text-sm leading-relaxed flex-1">
+              Pure Howard Roark energy. You think independently, read deeply, and refuse to build a single thought according to someone else’s blueprint. Quiet conviction, sharp mind.
+            </p>
+            <div class="mt-4 pt-3 border-t border-stone-800/80 text-[11px] uppercase tracking-widest text-gold/80">
+              Individualism &bull; Philosophy
+            </div>
+          </article>
+
+          <!-- Card 2: RGV Flair -->
+          <article class="rounded-2xl bg-noir/70 border border-stone-800 hover:border-crimson-bright/50 p-6 transition-all duration-300 flex flex-col">
+            <div class="w-10 h-10 rounded-xl bg-crimson/20 border border-crimson/40 flex items-center justify-center text-crimson-bright text-lg mb-4" aria-hidden="true">
+              🎬
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-white mb-2">RGV Noir Flair</h3>
+            <p class="text-stone-300/90 text-sm leading-relaxed flex-1">
+              Unfiltered, dramatic, and unapologetically intense. From <span class="italic text-white">Satya</span> to <span class="italic text-white">Sarkar</span>, you appreciate the beauty of bold chaos, sharp dialogue, and a gloriously tilted camera angle.
+            </p>
+            <div class="mt-4 pt-3 border-t border-stone-800/80 text-[11px] uppercase tracking-widest text-rose-400/90">
+              Cinema &bull; Raw Perspective
+            </div>
+          </article>
+
+          <!-- Card 3: Pawan Kalyan Energy -->
+          <article class="rounded-2xl bg-noir/70 border border-stone-800 hover:border-gold/40 p-6 transition-all duration-300 flex flex-col">
+            <div class="w-10 h-10 rounded-xl bg-gold/10 border border-gold/30 flex items-center justify-center text-gold text-lg mb-4" aria-hidden="true">
+              ⚡
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-white mb-2">Power Star Aura</h3>
+            <p class="text-stone-300/90 text-sm leading-relaxed flex-1">
+              Effortless swag meets timeless charisma. Whether it’s the mischief of <span class="italic text-white">Kushi</span>, the vibe of <span class="italic text-white">Jalsa</span>, or pure <span class="italic text-white">Gabbar Singh</span> energy—you bring unmistakable style everywhere.
+            </p>
+            <div class="mt-4 pt-3 border-t border-stone-800/80 text-[11px] uppercase tracking-widest text-gold/80">
+              Swag &bull; Timeless Charisma
+            </div>
+          </article>
+        </div>
+
+        <!-- Interactive Extra Touch: RGV-Style Christmas Thought Generator -->
+        <div class="rounded-2xl bg-gradient-to-br from-crimson-dark/30 via-noir/90 to-noir/90 border border-gold/25 p-6 sm:p-8 mb-9">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div>
+              <span class="text-[11px] uppercase tracking-[0.2em] text-gold-soft font-semibold">
+                Director’s Cut &bull; Mood Card
+              </span>
+              <h3 class="font-serif text-xl sm:text-2xl font-semibold text-white mt-1">
+                RGV-Style Christmas Thought
+              </h3>
+            </div>
+            <button
+              id="generate-quote-btn"
+              type="button"
+              class="shrink-0 px-4 py-2.5 rounded-xl bg-surface hover:bg-crimson/25 border border-gold/35 hover:border-gold text-gold-soft text-xs sm:text-sm font-medium transition-all active:scale-95 cursor-pointer"
+            >
+              Generate New Thought ↻
+            </button>
+          </div>
+
+          <blockquote
+            id="rgv-quote"
+            class="font-serif italic text-lg sm:text-xl text-stone-100 leading-relaxed pl-5 border-l-2 border-crimson-bright transition-opacity duration-300"
+          >
+            “Santa doesn’t exist in the sky. Santa exists in the unapologetic audacity of buying yourself what you truly want… shot at a 45-degree Dutch angle.”
+          </blockquote>
+          <p id="rgv-quote-meta" class="mt-3 pl-5 text-xs text-stone-400 tracking-wide">
+            — Secret Santa, heavily inspired by Ram Gopal Varma &amp; mild philosophy
+          </p>
+        </div>
+
+        <!-- Navigation to Stage 3 -->
+        <div class="flex flex-col items-center gap-3">
+          <button
+            id="to-stage-3-btn"
+            type="button"
+            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-gold-muted via-gold to-gold-soft hover:brightness-110 active:scale-[0.98] text-noir font-semibold tracking-wide shadow-lg shadow-gold/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Proceed to the Final Verification</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="text-xs text-stone-500">
+            Three fun questions stand between you and your Myntra gift vault.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STAGE 3: VERIFICATION PUZZLE & MYNTRA COUPON REVEAL       -->
+    <!-- ========================================================= -->
+    <section id="stage-3" class="stage w-full max-w-2xl mx-auto">
+      <div class="noir-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <!-- Header -->
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-crimson/15 border border-crimson/35 text-xs uppercase tracking-[0.2em] text-gold-soft mb-4">
+            <span>Final Check</span>
+            <span class="w-1 h-1 rounded-full bg-gold"></span>
+            <span>Act III</span>
+          </div>
+          <h2 id="stage-3-title" class="font-serif text-3xl sm:text-4xl font-bold mb-2">
+            Identity <span class="gold-gradient-text italic">Verification</span>
+          </h2>
+          <p id="stage-3-subtitle" class="text-stone-400 text-sm sm:text-base">
+            Answer all 3 questions to confirm you’re the real Devi and unlock the vault.
+          </p>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="space-y-6">
+          <!-- Questions are injected cleanly by JavaScript -->
+        </div>
+
+        <!-- Coupon Reveal Vault (hidden until all 3 are solved) -->
+        <div id="coupon-vault" class="hidden">
+          <div class="voucher-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+            <!-- Top Ribbon -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-gold/25">
+              <div>
+                <span class="text-[11px] uppercase tracking-[0.25em] text-gold-soft block mb-1">
+                  Myntra Gift Voucher
+                </span>
+                <span class="font-serif text-3xl sm:text-4xl font-bold text-white">
+                  ₹515
+                </span>
+              </div>
+              <div class="px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-medium tracking-wide">
+                ✓ Vault Unlocked
+              </div>
+            </div>
+
+            <!-- Credentials Grid -->
+            <div class="space-y-4 mb-6">
+              <!-- Voucher / Card Number -->
+              <div class="rounded-2xl bg-noir/85 border border-stone-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-[11px] uppercase tracking-widest text-stone-400 block mb-1">
+                    Voucher / Card Number
+                  </span>
+                  <code id="voucher-code" class="font-mono text-base sm:text-lg text-gold-soft font-semibold tracking-wider select-all">
+                    6001220905431116
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  data-copy-target="voucher-code"
+                  data-copy-label="Voucher Code"
+                  class="copy-btn shrink-0 px-4 py-2 rounded-xl bg-surface hover:bg-gold/15 border border-gold/35 text-gold-soft text-xs font-medium transition-all active:scale-95 cursor-pointer"
+                >
+                  Copy Code
+                </button>
+              </div>
+
+              <!-- PIN -->
+              <div class="rounded-2xl bg-noir/85 border border-stone-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-[11px] uppercase tracking-widest text-stone-400 block mb-1">
+                    Security PIN
+                  </span>
+                  <code id="voucher-pin" class="font-mono text-base sm:text-lg text-white font-semibold tracking-[0.25em] select-all">
+                    128316
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  data-copy-target="voucher-pin"
+                  data-copy-label="PIN"
+                  class="copy-btn shrink-0 px-4 py-2 rounded-xl bg-surface hover:bg-gold/15 border border-gold/35 text-gold-soft text-xs font-medium transition-all active:scale-95 cursor-pointer"
+                >
+                  Copy PIN
+                </button>
+              </div>
+            </div>
+
+            <!-- Sweet Closing Note -->
+            <p class="text-sm text-stone-300/90 leading-relaxed text-center italic mb-6">
+              Go treat yourself to something effortlessly stylish on Myntra. Wishing you a brilliant, thought-provoking, and joyful Christmas, Devi!
+            </p>
+
+            <!-- Replay Button -->
+            <div class="text-center">
+              <button
+                id="replay-btn"
+                type="button"
+                class="px-6 py-3 rounded-xl bg-surface hover:bg-crimson/20 border border-stone-700 hover:border-crimson-bright/60 text-stone-200 text-sm font-medium transition-all active:scale-95 cursor-pointer"
+              >
+                ↺ Replay Experience
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="mt-10 text-center text-[11px] text-stone-600 tracking-wider uppercase">
+      Crafted for Secret Santa 2026 &bull; Zero Build Step
+    </footer>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VANILLA JAVASCRIPT (Snow, Stages, Quotes, Quiz, Confetti) -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- CONFIGURATION (Hardcoded Values) ----------
+      const SECRET_CODE = 'BEETROOT';
+
+      const RGV_QUOTES = [
+        {
+          quote:
+            '“Santa doesn’t exist in the sky. Santa exists in the unapologetic audacity of buying yourself what you truly want… shot at a 45-degree Dutch angle.”',
+          meta: '— Secret Santa, heavily inspired by Ram Gopal Varma & mild philosophy',
+        },
+        {
+          quote:
+            '“Christmas is not about snow. It is about the psychological drama of pretending you didn’t shake the gift box before midnight.”',
+          meta: '— From the archives of Santa: The Company',
+        },
+        {
+          quote:
+            '“Howard Roark didn’t build buildings for approval. Similarly, you shouldn’t hesitate to add that jacket to your Myntra cart.”',
+          meta: '— Architectural Christmas Manifesto',
+        },
+        {
+          quote:
+            '“I don’t believe in clichés. I believe in intense close-ups of plum cake and background scores that give goosebumps.”',
+          meta: '— Unfiltered Holiday Edition',
+        },
+        {
+          quote:
+            '“In life, there are two kinds of people: those who wait for miracles, and those who bring Power Star energy into the room and create them.”',
+          meta: '— Certified Christmas Vibe Check',
+        },
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          id: 1,
+          tag: 'The Fountainhead',
+          question: 'Who is the fiercely independent architect in Ayn Rand’s The Fountainhead?',
+          options: ['Howard Roark', 'Peter Keating', 'Ellsworth Toohey'],
+          correctIndex: 0,
+          wrongHint: 'Not quite! Think of the man who refused to compromise his blueprints.',
+        },
+        {
+          id: 2,
+          tag: 'Power Star Vibe Check',
+          question: 'Complete the iconic dialogue: “Naaku konchem…”',
+          options: [
+            'Tikkundi, kaani daniki oka lekka undi',
+            'Coffee kaavali',
+            'Holiday kaavali',
+          ],
+          correctIndex: 0,
+          wrongHint: 'Close in spirit (we all want coffee & holidays), but try the iconic line!',
+        },
+        {
+          id: 3,
+          tag: 'RGV Director’s Cut',
+          question: 'What is RGV’s favorite camera angle for maximum drama?',
+          options: [
+            'Weird Dutch angle from inside a teacup',
+            'Standard boring tripod shot',
+            'Selfie mode',
+          ],
+          correctIndex: 0,
+          wrongHint: 'Too normal! RGV would definitely tilt the camera inside a teacup.',
+        },
+      ];
+
+      // ---------- DOM REFERENCES ----------
+      const stages = {
+        1: document.getElementById('stage-1'),
+        2: document.getElementById('stage-2'),
+        3: document.getElementById('stage-3'),
+      };
+
+      const passcodeForm = document.getElementById('passcode-form');
+      const passcodeInput = document.getElementById('passcode-input');
+      const passcodeWrapper = document.getElementById('passcode-wrapper');
+      const passcodeError = document.getElementById('passcode-error');
+      const hintBtn = document.getElementById('hint-btn');
+      const hintText = document.getElementById('hint-text');
+
+      const generateQuoteBtn = document.getElementById('generate-quote-btn');
+      const rgvQuoteEl = document.getElementById('rgv-quote');
+      const rgvQuoteMetaEl = document.getElementById('rgv-quote-meta');
+      const toStage3Btn = document.getElementById('to-stage-3-btn');
+
+      const quizContainer = document.getElementById('quiz-container');
+      const couponVault = document.getElementById('coupon-vault');
+      const stage3Title = document.getElementById('stage-3-title');
+      const stage3Subtitle = document.getElementById('stage-3-subtitle');
+      const replayBtn = document.getElementById('replay-btn');
+
+      const toastEl = document.getElementById('toast');
+      const toastMsgEl = document.getElementById('toast-message');
+
+      // State
+      let currentQuoteIndex = 0;
+      let solvedQuestions = new Set();
+      let toastTimer = null;
+
+      // ---------- UTILITY: TOAST MESSAGE ----------
+      function showToast(message) {
+        toastMsgEl.textContent = message;
+        toastEl.classList.remove('opacity-0', 'pointer-events-none');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0', 'pointer-events-none');
+        }, 2600);
+      }
+
+      // ---------- UTILITY: STAGE TRANSITIONS ----------
+      function goToStage(stageNum) {
+        Object.keys(stages).forEach((key) => {
+          const el = stages[key];
+          if (Number(key) === stageNum) {
+            el.classList.add('active');
+            // Force reflow so CSS transition plays cleanly
+            void el.offsetWidth;
+            el.classList.add('visible');
+          } else {
+            el.classList.remove('visible');
+            el.classList.remove('active');
+          }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ---------- STAGE 1: PASSCODE GATE ----------
+      hintBtn.addEventListener('click', () => {
+        hintText.classList.toggle('hidden');
+      });
+
+      passcodeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = passcodeInput.value.trim().toUpperCase();
+
+        if (entered === SECRET_CODE) {
+          passcodeError.classList.add('opacity-0');
+          goToStage(2);
+        } else {
+          passcodeError.classList.remove('opacity-0');
+          passcodeWrapper.classList.remove('shake');
+          void passcodeWrapper.offsetWidth;
+          passcodeWrapper.classList.add('shake');
+          passcodeInput.focus();
+        }
+      });
+
+      // ---------- STAGE 2: RGV QUOTE GENERATOR ----------
+      generateQuoteBtn.addEventListener('click', () => {
+        currentQuoteIndex = (currentQuoteIndex + 1) % RGV_QUOTES.length;
+        const next = RGV_QUOTES[currentQuoteIndex];
+
+        rgvQuoteEl.style.opacity = '0';
+        setTimeout(() => {
+          rgvQuoteEl.textContent = next.quote;
+          rgvQuoteMetaEl.textContent = next.meta;
+          rgvQuoteEl.style.opacity = '1';
+        }, 220);
+      });
+
+      toStage3Btn.addEventListener('click', () => {
+        renderQuiz();
+        goToStage(3);
+      });
+
+      // ---------- STAGE 3: QUIZ & VAULT REVEAL ----------
+      function renderQuiz() {
+        solvedQuestions.clear();
+        couponVault.classList.add('hidden');
+        quizContainer.classList.remove('hidden');
+        stage3Title.innerHTML = 'Identity <span class="gold-gradient-text italic">Verification</span>';
+        stage3Subtitle.textContent =
+          'Answer all 3 questions to confirm you’re the real Devi and unlock the vault.';
+
+        quizContainer.innerHTML = '';
+
+        QUIZ_QUESTIONS.forEach((item, qIndex) => {
+          const card = document.createElement('div');
+          card.className =
+            'rounded-2xl bg-noir/75 border border-stone-800 p-5 sm:p-6 transition-all duration-300';
+          card.id = `q-card-${item.id}`;
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between gap-2 mb-2';
+          header.innerHTML = `
+            <span class="text-[11px] uppercase tracking-[0.2em] text-gold-soft/90 font-semibold">
+              ${qIndex + 1}/3 &bull; ${item.tag}
+            </span>
+            <span id="q-status-${item.id}" class="text-xs text-emerald-400 font-medium hidden">
+              ✓ Verified
+            </span>
+          `;
+
+          const qText = document.createElement('h3');
+          qText.className = 'font-serif text-lg sm:text-xl text-white mb-4';
+          qText.textContent = item.question;
+
+          const optionsGrid = document.createElement('div');
+          optionsGrid.className = 'grid grid-cols-1 gap-2.5';
+
+          const feedback = document.createElement('p');
+          feedback.className = 'mt-3 text-xs text-rose-400 min-h-[16px]';
+
+          item.options.forEach((optLabel, optIndex) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className =
+              'w-full text-left px-4 py-3 rounded-xl bg-surface hover:bg-stone-800/90 border border-stone-700/80 text-stone-200 text-sm transition-all cursor-pointer flex items-center justify-between gap-3';
+            btn.innerHTML = `<span>${optLabel}</span><span class="text-xs opacity-60">○</span>`;
+
+            btn.addEventListener('click', () => {
+              if (solvedQuestions.has(item.id)) return;
+
+              if (optIndex === item.correctIndex) {
+                solvedQuestions.add(item.id);
+                btn.className =
+                  'w-full text-left px-4 py-3 rounded-xl bg-emerald-500/15 border border-emerald-400/60 text-emerald-200 text-sm font-medium flex items-center justify-between gap-3';
+                btn.innerHTML = `<span>${optLabel}</span><span class="text-emerald-300 font-bold">✓</span>`;
+                card.classList.remove('border-stone-800');
+                card.classList.add('border-emerald-500/40');
+                document.getElementById(`q-status-${item.id}`).classList.remove('hidden');
+                feedback.textContent = '';
+
+                // Disable sibling buttons gracefully
+                Array.from(optionsGrid.children).forEach((child) => {
+                  child.disabled = true;
+                  if (child !== btn) {
+                    child.classList.add('opacity-40');
+                  }
+                });
+
+                // Check if all 3 are solved
+                if (solvedQuestions.size === QUIZ_QUESTIONS.length) {
+                  setTimeout(unlockVault, 600);
+                }
+              } else {
+                feedback.textContent = item.wrongHint;
+                btn.classList.remove('shake');
+                void btn.offsetWidth;
+                btn.classList.add('shake', 'border-rose-500/60');
+              }
+            });
+
+            optionsGrid.appendChild(btn);
+          });
+
+          card.appendChild(header);
+          card.appendChild(qText);
+          card.appendChild(optionsGrid);
+          card.appendChild(feedback);
+          quizContainer.appendChild(card);
+        });
+      }
+
+      function unlockVault() {
+        quizContainer.classList.add('hidden');
+        couponVault.classList.remove('hidden');
+        stage3Title.innerHTML = 'Merry Christmas, <span class="gold-gradient-text italic">Devi!</span>';
+        stage3Subtitle.textContent = '100% verified. Here is your Secret Santa Myntra gift vault.';
+        launchConfetti();
+      }
+
+      // ---------- COPY TO CLIPBOARD (Safe for all browsers & iframes) ----------
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-copy-target');
+          const label = btn.getAttribute('data-copy-label');
+          const text = document.getElementById(targetId).textContent.trim();
+
+          try {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.focus();
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`${label} copied: ${text}`);
+          } catch (err) {
+            showToast(`Select & copy: ${text}`);
+          }
+        });
+      });
+
+      // ---------- REPLAY EXPERIENCE ----------
+      replayBtn.addEventListener('click', () => {
+        passcodeInput.value = '';
+        passcodeError.classList.add('opacity-0');
+        hintText.classList.add('hidden');
+        goToStage(1);
+      });
+
+      // ---------- FALLING SNOW CANVAS ----------
+      const snowCanvas = document.getElementById('snow-canvas');
+      const sCtx = snowCanvas.getContext('2d');
+      let snowflakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+      }
+
+      function initSnow() {
+        resizeSnow();
+        const count = Math.min(85, Math.floor(window.innerWidth / 16));
+        snowflakes = Array.from({ length: count }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 2.2 + 0.6,
+          speedY: Math.random() * 0.65 + 0.25,
+          speedX: (Math.random() - 0.5) * 0.35,
+          opacity: Math.random() * 0.5 + 0.2,
+        }));
+      }
+
+      function drawSnow() {
+        sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of snowflakes) {
+          sCtx.beginPath();
+          sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sCtx.fillStyle = `rgba(248, 240, 220, ${f.opacity})`;
+          sCtx.fill();
+
+          f.y += f.speedY;
+          f.x += f.speedX;
+          if (f.y > snowCanvas.height) {
+            f.y = -4;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width) f.x = 0;
+          if (f.x < 0) f.x = snowCanvas.width;
+        }
+        requestAnimationFrame(drawSnow);
+      }
+
+      // ---------- CONFETTI BURST CANVAS ----------
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const cCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiRunning = false;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+
+      function launchConfetti() {
+        resizeConfetti();
+        const colors = ['#d4af37', '#e8cc6b', '#c82337', '#9b1c2c', '#f5f0e6'];
+        confettiPieces = Array.from({ length: 140 }, () => ({
+          x: confettiCanvas.width * 0.5 + (Math.random() - 0.5) * 200,
+          y: confettiCanvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 14,
+          vy: Math.random() * -12 - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          gravity: 0.28,
+          alpha: 1,
+        }));
+
+        if (!confettiRunning) {
+          confettiRunning = true;
+          animateConfetti();
+        }
+      }
+
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let alive = 0;
+
+        for (const p of confettiPieces) {
+          if (p.alpha <= 0.02) continue;
+          alive++;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.99;
+          p.rotation += p.vRot;
+          if (p.y > confettiCanvas.height * 0.75) {
+            p.alpha -= 0.018;
+          }
+
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(0, p.alpha);
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rotation * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          cCtx.restore();
+        }
+
+        if (alive > 0) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          confettiRunning = false;
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        resizeSnow();
+        resizeConfetti();
+      });
+
+      window.addEventListener('load', () => {
+        initSnow();
+        drawSnow();
+        resizeConfetti();
+      });
+    })();
+  </script>
+</body>
+</html>
